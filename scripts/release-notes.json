@@ -255,6 +255,14 @@
     "Six extra stereo outputs, MIDI in and out, drag a pattern into the DAW as MIDI, 65 presets in 13 genres and a manual in English and Spanish."
   ],
 
+  "thrum-v1.0.2": [
+    "The Amp / Cab page dims the amplifier's models and controls while the amplifier is off, the chosen model in dark amber, and the cabinet's while the cabinet is off. Suggested on GitHub (#2).",
+    "The Play page dims what the current play mode does not use: the chord settings in the melody modes, the strum pattern outside Strum, the picking pattern outside Fingerpick, and legato and fingering in the chord modes. Suggested on GitHub (#5).",
+    "The Pedals page dims the controls of a pedal that is off, and the delay's free time or sync division, whichever Sync is not using.",
+    "Dimmed controls still work, so you can set them up before you switch.",
+    "thrumrender --snapshot takes --set \"id=value,...\" to fix parameters before the capture."
+  ],
+
   "thrum-v1.0.1": [
     "Strum and picking patterns follow the DAW's loop: every pass plays the same strokes (before, the first strokes after a loop jump could go missing in REAPER).",
     "No stuck note after bypassing Thrum in REAPER (REAPER does not call a bypassed plugin).",

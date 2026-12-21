@@ -3952,6 +3952,9 @@ def asset_v(name):
     import hashlib
     return hashlib.sha1(open(os.path.join(WEB, "assets", name), "rb").read()).hexdigest()[:10]
 
+IG_URL = "https://www.instagram.com/audiotools.com.ar/"
+IG_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>'
+
 def shell(lang, path, title, description, body, og_image, footer_extra, body_class=""):
     depth = path.count("/") + (1 if lang == "es" else 0)
     root = "../" * depth
@@ -4010,12 +4013,13 @@ def shell(lang, path, title, description, body, og_image, footer_extra, body_cla
         <a href="{here or './'}" aria-current="true" lang="{lang}">{"English" if lang == "en" else "Español"}</a>
         <a href="{there or './'}" lang="{other}" hreflang="{other}">{"Español" if lang == "en" else "English"}</a>
       </nav>
+      <a class="ig" href="{IG_URL}" target="_blank" rel="noopener" aria-label="Instagram">{IG_ICON}</a>
     </div>
   </header>
 {body}
   <footer>
     <div class="wrap">
-      <div class="row"><span>Audio Tools</span><span>{"Free software under the GNU AGPL v3." if lang == "en" else "Software libre bajo la GNU AGPL v3."} <a href="https://github.com/palmereta/audio_tools">{"Source code on GitHub" if lang == "en" else "Código fuente en GitHub"}</a> · <a href="{home}changelog/">{CL[lang]["foot"]}</a></span></div>
+      <div class="row"><span>Audio Tools</span><span>{"Free software under the GNU AGPL v3." if lang == "en" else "Software libre bajo la GNU AGPL v3."} <a href="https://github.com/palmereta/audio_tools">{"Source code on GitHub" if lang == "en" else "Código fuente en GitHub"}</a> · <a href="{home}changelog/">{CL[lang]["foot"]}</a> · <a class="ig" href="{IG_URL}" target="_blank" rel="noopener" aria-label="Instagram">{IG_ICON}<span>Instagram</span></a></span></div>
 {footer_extra}
       <div class="row"><span>{"Audio Tools is a <a href='https://digitalhub.com.ar'>Digital Hub</a> project." if lang == "en" else "Audio Tools es un proyecto de <a href='https://digitalhub.com.ar'>Digital Hub</a>."}</span><span>{"Questions, requests and ideas:" if lang == "en" else "Consultas, pedidos e ideas:"} <a href="mailto:hi@audiotools.com.ar">hi@audiotools.com.ar</a> · <a href="{home}#team">{"Who makes it" if lang == "en" else "Quiénes lo hacen"}</a></span></div>
       <div class="row support-row"><span>{SUPPORT[lang]['foot']}</span>{cafecito_button(lang)}</div>

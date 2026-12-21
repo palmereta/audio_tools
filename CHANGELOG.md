@@ -14,7 +14,7 @@ Downloads are on the [releases](https://github.com/palmereta/audio_tools/release
 | [ATMD](#atmd) | 1.0.3 |
 | [AT303](#at303) | 1.0.3 |
 | [Pallor](#pallor) | 1.0.2 |
-| [Thrum](#thrum) | 1.0.1 |
+| [Thrum](#thrum) | 1.0.2 |
 | [AT330](#at330) | 1.0.0 |
 | [DeviceNTI V](#devicenti-v) | 1.0.2 |
 | [Orrery](#orrery) | 1.0.7 |
@@ -338,6 +338,14 @@ Downloads are on the [releases](https://github.com/palmereta/audio_tools/release
 - Six extra stereo outputs, MIDI in and out, drag a pattern into the DAW as MIDI, 65 presets in 13 genres and a manual in English and Spanish.
 
 ## Thrum
+
+### 1.0.2
+
+- The Amp / Cab page dims the amplifier's models and controls while the amplifier is off, the chosen model in dark amber, and the cabinet's while the cabinet is off. Suggested on GitHub (#2).
+- The Play page dims what the current play mode does not use: the chord settings in the melody modes, the strum pattern outside Strum, the picking pattern outside Fingerpick, and legato and fingering in the chord modes. Suggested on GitHub (#5).
+- The Pedals page dims the controls of a pedal that is off, and the delay's free time or sync division, whichever Sync is not using.
+- Dimmed controls still work, so you can set them up before you switch.
+- thrumrender --snapshot takes --set "id=value,..." to fix parameters before the capture.
 
 ### 1.0.1
 

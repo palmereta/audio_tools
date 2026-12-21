@@ -28,7 +28,7 @@ against the hardware and improve.
 | [Halation](plugins/halation/) | Original: delay and reverb in one space, with freeze, shimmer, reverse, grains and more | 1.0.3 | Released |
 | [Tarnish](plugins/tarnish/) | Original: tape, cassette, video, vinyl, AM radio and telephone, with magnetic hysteresis | 1.0.3 | Released |
 | [Plumb](plugins/plumb/) | Original: real-time pitch correction for voice, natural to hard, from 0.67 ms of latency | 1.0.2 | Released |
-| [Thrum](plugins/thrum/) | Original: electric guitar by physical modelling: six guitars with waveguide strings and real pickups, a guitarist that fingers, strums and plays the articulations, thirteen pedals, four amps and a cabinet with movable microphones | 1.0.1 | Released |
+| [Thrum](plugins/thrum/) | Original: electric guitar by physical modelling: six guitars with waveguide strings and real pickups, a guitarist that fingers, strums and plays the articulations, thirteen pedals, four amps and a cabinet with movable microphones | 1.0.2 | Released |
 | [Pallor](plugins/pallor/) | Original: drum machine for dark wave, coldwave, post-punk and EBM, analog and 80s digital engines, 80s/90s effects, step sequencer | 1.0.2 | Released |
 | [AT330](plugins/at330/) | Roland VP-330 (1979), strings, choir and 10-band vocoder with a BBD ensemble | 1.0.0 | Released |
 | [DeviceNTI V](plugins/devicenti/) | Original: FM groovebox for downtempo, trip hop, acid jazz, ambient and dark ambient: four tracks of four-operator FM with sub, an FM drum machine per track or MIDI out, a 64-step sequencer with step locks, conditions and chord mode, inserts, tape and dub effects | 1.0.0 | Released |
@@ -456,6 +456,17 @@ repository and is not part of this one.
 Synthesizers are cultural instruments. When a commercial plugin is discontinued, the music and
 sounds built with it can disappear too. Publishing the models keeps the knowledge of how these
 circuits behave available to musicians, students and anyone who wants to improve them.
+
+## Acknowledgements
+
+Thanks to the people who take the time to report problems, suggest improvements and send code:
+
+- [RustoMCSpit](https://github.com/RustoMCSpit), for the Thrum interface suggestions
+  ([#2](https://github.com/palmereta/audio_tools/issues/2) to [#6](https://github.com/palmereta/audio_tools/issues/6)).
+  Dimming the controls that the play mode, or a switched-off amplifier, cabinet or pedal, does not use comes from
+  [#2](https://github.com/palmereta/audio_tools/issues/2) and [#5](https://github.com/palmereta/audio_tools/issues/5).
+- [lukaphp](https://github.com/lukaphp), for the proposal of a headless AT42 build
+  ([#1](https://github.com/palmereta/audio_tools/pull/1)).
 
 ## License
 

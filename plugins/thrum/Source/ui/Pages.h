@@ -337,12 +337,37 @@ public:
         ppos = &knob ("p_pick_pos", "Pick position"); phard = &knob ("p_pick_hard", "Hardness"); pang = &knob ("p_pick_angle", "Angle");
         ht = &knob ("h_tune", "Tuning"); htm = &knob ("h_time", "Timing"); hv = &knob ("h_vel", "Velocity"); hp = &knob ("h_pick", "Pick");
         refreshPatterns();
+        applyMode();
     }
     void refreshPatterns() { grid.refresh(); strumDiv.repaint(); arpDiv.repaint(); if (! arpText.hasKeyboardFocus (true)) arpText.setText (proc.getArp().steps, false); }
     void tick() override
     {
         const int rc = proc.recordedEvents();
         if (rc != shownRec) { shownRec = rc; repaint (446, 514, 436, 26); }
+        applyMode();     // el modo puede cambiar desde el host o un preset
+    }
+    // Lo que el modo de toque no usa queda atenuado (Theme.h: dimIf). Según Performer.h: Chords arma el acorde en Chords,
+    // Strum y Fingerpick (voicing, región, tecla sola, latch); la ventana sólo junta las teclas en Chords; los
+    // upstrokes son rasgueos (Chords con el keyswitch, Strum); la llegada al tiempo y el patrón de rasgueo son de Strum,
+    // el de punteo de Fingerpick; el ligado y la digitación ubican notas sueltas (las dos melodías). Strum speed también
+    // abre los grupos de tres o más notas en Melody poly, y Let ring vale en todos (la cuerda al aire que se suelta).
+    void applyMode()
+    {
+        using namespace dh::gt;
+        const int m = juce::jlimit (0, (int) kNumModes - 1, (int) proc.value ("p_mode"));
+        if (m == shownMode) return;
+        shownMode = m;
+        const bool melody = m == kModePoly || m == kModeMono, strum = m == kModeStrum, arp = m == kModeArp;
+        auto dimAll = [] (std::initializer_list<juce::Component*> cs, bool off) { for (auto* c : cs) dimIf (c, off); };
+        dimAll ({ style, single, region, latch }, melody);
+        dimIf (speed, m == kModeMono || arp);
+        dimIf (ups, ! (m == kModeChords || strum));
+        dimIf (window, m != kModeChords);
+        dimIf (anchor, ! strum);
+        dimAll ({ strumMenu, &strumDiv, &grid }, ! strum);
+        dimAll ({ arpMenu, &arpText, &arpDiv }, ! arp);
+        dimAll ({ legato, reach, hand, pref, open, low }, ! melody);
+        repaint();       // los títulos de las secciones
     }
     void resized() override
     {
@@ -378,12 +403,15 @@ public:
     void paint (juce::Graphics& g) override
     {
         panelBox (g, { 0, 0, 436, 584 }); panelBox (g, { 446, 0, 436, 584 }); panelBox (g, { 892, 0, 436, 584 });
-        section (g, "Play mode", 16, 12); section (g, "Articulation", 16, 80); section (g, "Legato", 16, 182);
+        const bool melody = shownMode == dh::gt::kModePoly || shownMode == dh::gt::kModeMono;
+        const bool strum = shownMode == dh::gt::kModeStrum, arp = shownMode == dh::gt::kModeArp;
+        section (g, "Play mode", 16, 12); section (g, "Articulation", 16, 80); section (g, "Legato", 16, 182, 300.0f, ! melody);
         section (g, "Dynamics", 16, 346); section (g, "Whammy and feedback", 16, 466);
-        section (g, "Chords", 462, 12); section (g, "Strum pattern", 462, 200); section (g, "Picking pattern", 462, 398); section (g, "MIDI files", 462, 494);
+        section (g, "Chords", 462, 12); section (g, "Strum pattern", 462, 200, 300.0f, ! strum); section (g, "Picking pattern", 462, 398, 300.0f, ! arp); section (g, "MIDI files", 462, 494);
         label (g, juce::String (proc.recordedEvents()) + " notes recorded since the last clear", { 462, 518, 404, 18 }, juce::Justification::centredLeft, 12.5f);
-        section (g, "Vibrato and bends", 908, 12); section (g, "Fingering", 908, 166); section (g, "Picking hand", 908, 284); section (g, "Human variation", 908, 436);
-        label (g, "Click: next stroke, shift-click: previous, right-click: accent. + and - change the length.", { 462, 380, 404, 16 }, juce::Justification::centredLeft, 11.5f, col::faint);
+        section (g, "Vibrato and bends", 908, 12); section (g, "Fingering", 908, 166, 300.0f, ! melody); section (g, "Picking hand", 908, 284); section (g, "Human variation", 908, 436);
+        label (g, "Click: next stroke, shift-click: previous, right-click: accent. + and - change the length.", { 462, 380, 404, 16 }, juce::Justification::centredLeft, 11.5f,
+               col::faint.withAlpha (strum ? 1.0f : offAlpha));
         if (inspect)
         {
             // Inspect: la anotación del patrón en texto, tal como la guarda el preset.
@@ -401,7 +429,7 @@ private:
     Knob *region, *speed, *ups, *window; Toggle *latch, *ring;
     juce::TextEditor arpText; Button *expPat, *expPlayed, *clearRec;
     Toggle *autoVib, *bendAll, *fingers; Knob *vd, *vr, *vdep, *br, *bi, *bit, *hand, *pref, *open, *low, *ppos, *phard, *pang, *ht, *htm, *hv, *hp;
-    std::unique_ptr<juce::FileChooser> chooser; int shownRec = -1;
+    std::unique_ptr<juce::FileChooser> chooser; int shownRec = -1, shownMode = -1;
 
     static void libraryMenu (juce::PopupMenu& m, const std::vector<ThrumProcessor::PatternEntry>& lib, int cur)
     {
@@ -618,6 +646,7 @@ public:
         for (int u = 0; u < dh::gt::kNumUnits; ++u) sig = sig * 3 + (board.isOn (u) ? 1u : 0u);
         if (sig != lastSig) { lastSig = sig; board.repaint(); }
         if (shown == dh::gt::kDelay && inspect) repaint (0, 400, 1328, 184);
+        applyDims();
     }
     void paint (juce::Graphics& g) override
     {
@@ -682,7 +711,21 @@ private:
             addAndMakeVisible (*t); ctrls.push_back (std::move (t));
         }
         layoutControls();
+        applyDims();
         repaint();
+    }
+    // El pedal apagado: sus controles atenuados, menos el interruptor. En el delay, Sync elige entre el tiempo libre y la
+    // división (PluginProcessor.cpp: buildParams), así que el otro queda atenuado.
+    void applyDims()
+    {
+        if (shown < 0 || shown >= dh::gt::kNumPedals) return;
+        const bool off = ! board.isOn (shown), sync = proc.value ("dly_sync") > 0.5f;
+        for (auto& c : ctrls)
+            if (auto* pc = dynamic_cast<ParamControl*> (c.get()); pc != nullptr && pc->param != nullptr)
+            {
+                const auto id = pc->param->getParameterID();
+                dimIf (pc, (off && ! id.endsWith ("_on")) || (id == "dly_time" && sync) || (id == "dly_div" && ! sync));
+            }
     }
     void layoutControls()
     {
@@ -829,12 +872,17 @@ public:
         speaker->setVisible (src == 0); box->setVisible (src == 0); factory->setVisible (src == 1); load->setVisible (src == 2);
         const bool model0 = src == 0;
         pad.setVisible (model0); micA->setVisible (model0); micB->setVisible (model0); mix->setVisible (model0); room->setVisible (model0);
+        // Apagado, el motor saltea la unidad entera (Engine.h): todos sus controles quedan atenuados, menos el interruptor.
+        const bool ampOff = proc.value ("amp_on") < 0.5f, cabOff = proc.value ("cab_on") < 0.5f;
+        for (juce::Component* c : std::initializer_list<juce::Component*> { model, level, bright, autoLvl, quality }) dimIf (c, ampOff);
+        for (auto* k : amp) dimIf (k, ampOff);
+        for (juce::Component* c : std::initializer_list<juce::Component*> { source, speaker, box, factory, load, &pad, micA, micB, mix, room }) dimIf (c, cabOff);
         // La foto y los micrófonos: repintar si cambiaron el amplificador, el gabinete o los micrófonos.
         uint64_t sig = (uint64_t) proc.value ("amp_model") * 7 + (uint64_t) proc.value ("cab_box") * 131 + (uint64_t) src * 1009;
         for (auto id : { "cab_pos_a", "cab_dist_a", "cab_pos_b", "cab_dist_b", "cab_mix", "cab_mic_a", "cab_mic_b", "cab_speaker", "cab_room", "cab_ir", "amp_on", "cab_on" })
             sig = sig * 1000003u + (uint64_t) juce::roundToInt (proc.value (id) * 10.0f);
         sig = sig * 31 + (inspect ? 1u : 0u);
-        if (sig != lastSig) { lastSig = sig; if (inspect) computeResponse(); repaint (0, 0, 720, 584); pad.repaint(); repaint (720, 380, 608, 204); }
+        if (sig != lastSig) { lastSig = sig; if (inspect) computeResponse(); repaint (0, 0, 720, 584); pad.repaint(); repaint (720, 360, 608, 224); }
     }
     void setInspect (bool on) override { Page::setInspect (on); lastSig = 0; tick(); }
     void paint (juce::Graphics& g) override
@@ -853,12 +901,17 @@ public:
         if (inspect) paintResponse (g, { 16, 446, 680, 124 });
         panelBox (g, { 720, 0, 608, 584 });
         section (g, "Amplifier", 732, 10); section (g, "Cabinet", 732, 298);
+        const float cabA = proc.value ("cab_on") < 0.5f ? offAlpha : 1.0f;
         if ((int) proc.value ("cab_source") == 2)
         {
             const auto n = proc.userIrName();
-            label (g, n.isNotEmpty() ? n : "No file loaded: WAV, AIFF or FLAC, up to 3 seconds", { 924, 372, 400, 32 }, juce::Justification::centredLeft, 14.0f, col::text);
+            label (g, n.isNotEmpty() ? n : "No file loaded: WAV, AIFF or FLAC, up to 3 seconds", { 924, 372, 400, 32 }, juce::Justification::centredLeft, 14.0f, col::text.withAlpha (cabA));
         }
-        if ((int) proc.value ("cab_source") == 0) { label (g, "Mic A", { 1018, 422, 120, 15 }, juce::Justification::centredLeft, 12.5f, col::amber); label (g, "Mic B", { 1018, 476, 120, 15 }, juce::Justification::centredLeft, 12.5f, col::red); }
+        if ((int) proc.value ("cab_source") == 0)
+        {
+            label (g, "Mic A", { 1018, 422, 120, 15 }, juce::Justification::centredLeft, 12.5f, col::amber.withAlpha (cabA));
+            label (g, "Mic B", { 1018, 476, 120, 15 }, juce::Justification::centredLeft, 12.5f, col::red.withAlpha (cabA));
+        }
     }
 
 private:

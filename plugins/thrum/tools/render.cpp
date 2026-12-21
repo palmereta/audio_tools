@@ -195,6 +195,9 @@ int main (int argc, char** argv)
     {
         ThrumProcessor p;
         if (const auto name = opt ("--preset", ""); name.isNotEmpty()) { const int idx = presetIndex (p, name); if (idx >= 0) p.loadPreset (idx); }
+        // --set "id=valor,id=valor": parámetros antes de abrir el editor (los estados atenuados se ven en la captura).
+        juce::StringArray kv; kv.addTokens (opt ("--set", ""), ",", ""); kv.removeEmptyStrings();
+        for (auto& s : kv) p.setValue (s.upToFirstOccurrenceOf ("=", false, false).trim(), s.fromFirstOccurrenceOf ("=", false, false).getFloatValue());
         std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
         ed->setSize (opt ("--width", "1180").getIntValue(), opt ("--height", "780").getIntValue());
         if (auto* te = dynamic_cast<ThrumEditor*> (ed.get())) te->showPage (opt ("--tab", "0").getIntValue());

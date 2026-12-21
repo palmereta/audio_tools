@@ -204,7 +204,8 @@ One core, 48 kHz (`thrumrender --bench`, each preset's demo phrase, blocks of 51
 
 - `thrumrender out.wav --preset "Name" [--midi f.mid | --chords "C G Am F"] [--bpm n] [--di di.wav]` renders
   with the full processor (latency removed); `--list`, `--bench`, `--check-presets`, `--state-test`,
-  `--export-irs dir`, `--export-pattern f.mid`, `--snapshot ui.png`.
+  `--export-irs dir`, `--export-pattern f.mid`, `--snapshot ui.png [--tab n] [--set "id=value,id=value"]` (no window;
+  `--set` fixes parameters before the editor opens, e.g. `--tab 3 --set amp_on=0` for the dimmed amplifier).
 - `tools/presets.py` writes `assets/presets/` (69 presets in nine categories), `tools/level_presets.py` levels
   them to −20 LUFS with a −3 dBFS peak cap, `tools/patterns.py` writes the pattern library.
 - `tools/demos.py OUTDIR` renders the listening clips (−16 LUFS, WAV and MP3, with an index), including a dark

@@ -44,9 +44,15 @@ inline void para (juce::Graphics& g, const juce::String& s, juce::Rectangle<floa
     g.setColour (c); g.setFont (font (h));
     g.drawFittedText (s, r.toNearestInt(), juce::Justification::topLeft, std::max (1, (int) (r.getHeight() / (h * 1.15f))), 1.0f);
 }
-inline void section (juce::Graphics& g, const juce::String& s, float x, float y, float w = 300.0f)
+// Lo que el estado actual no usa (un modo de toque, una unidad apagada) se dibuja atenuado, pero sigue editable: se
+// puede dejar preparado antes de cambiar de modo o de encender la unidad. El elegido de unos chips queda en un ámbar
+// oscuro, la opacidad de offAlpha sobre el panel.
+constexpr float offAlpha = 0.4f;
+inline void dimIf (juce::Component* c, bool off) { if (c != nullptr) c->setAlpha (off ? offAlpha : 1.0f); }
+
+inline void section (juce::Graphics& g, const juce::String& s, float x, float y, float w = 300.0f, bool off = false)
 {
-    g.setColour (col::amber); text (g, s.toUpperCase(), { x, y, w, 20.0f }, juce::Justification::centredLeft, 17.0f, true, 0.05f);
+    g.setColour (col::amber.withAlpha (off ? offAlpha : 1.0f)); text (g, s.toUpperCase(), { x, y, w, 20.0f }, juce::Justification::centredLeft, 17.0f, true, 0.05f);
 }
 
 // Las imágenes del render (BinaryData), por nombre de archivo, una sola vez.

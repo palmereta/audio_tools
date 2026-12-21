@@ -63,6 +63,8 @@ The pages:
 - **Amp / Cab**: the amplifier and the cabinet, with the microphones you can move in front of the speaker.
 - **Settings**: MIDI input and output, keyswitches, the output levels and the DI output.
 
+Controls that have no effect right now are dimmed: on the Play page, what the current play mode does not use (the chord settings in the melody modes, the strum pattern outside Strum pattern, the picking pattern outside Fingerpicking, legato and fingering in the chord modes); on the Amp / Cab page, the amplifier's or the cabinet's controls while it is off; on the Pedals page, the controls of a pedal that is off, and the delay's free time or sync division, whichever Sync is not using. They still work, so you can set them up before you switch.
+
 ## The guitar
 
 ### Guitar types

@@ -255,6 +255,14 @@
     "Seis salidas estéreo extra, entrada y salida MIDI, arrastrar un patrón al DAW como MIDI, 65 presets en 13 géneros y un manual en inglés y en castellano."
   ],
 
+  "thrum-v1.0.2": [
+    "La página Amp / Cab atenúa los modelos y controles del amplificador mientras está apagado, con el modelo elegido en ámbar oscuro, y los del gabinete mientras el gabinete está apagado. Sugerido en GitHub (#2).",
+    "La página Play atenúa lo que el modo elegido no usa: los ajustes de acordes en los modos de melodía, el patrón de rasgueo fuera de Strum, el de punteo fuera de Fingerpick, y el ligado y la digitación en los modos de acordes. Sugerido en GitHub (#5).",
+    "La página Pedals atenúa los controles de un pedal apagado, y en el delay el tiempo libre o la división, el que Sync no está usando.",
+    "Los controles atenuados siguen funcionando, así que podés dejarlos listos antes de cambiar.",
+    "thrumrender --snapshot acepta --set \"id=valor,...\" para fijar parámetros antes de la captura."
+  ],
+
   "thrum-v1.0.1": [
     "Los patrones de rasgueo y punteo siguen el loop del DAW: cada pasada toca los mismos golpes (antes, en REAPER, los primeros golpes después de un salto de loop se podían perder).",
     "No quedan notas colgadas después de poner Thrum en bypass en REAPER (REAPER no llama a un plugin en bypass).",

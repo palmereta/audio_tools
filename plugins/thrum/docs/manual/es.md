@@ -63,6 +63,8 @@ Las páginas:
 - **Amp / Cab**: el amplificador y el gabinete, con los micrófonos que podés mover frente al parlante.
 - **Settings**: entrada y salida MIDI, keyswitches, los niveles de salida y la salida DI.
 
+Los controles que ahora no hacen nada se ven atenuados: en la página Play, lo que el modo elegido no usa (los ajustes de acordes en los modos de melodía, el patrón de rasgueo fuera de Strum pattern, el de punteo fuera de Fingerpicking, el ligado y la digitación en los modos de acordes); en Amp / Cab, los controles del amplificador o del gabinete mientras está apagado; en Pedals, los de un pedal apagado, y en el delay el tiempo libre o la división, el que Sync no está usando. Siguen funcionando, así que podés dejarlos listos antes de cambiar.
+
 ## La guitarra
 
 ### Tipos de guitarra
