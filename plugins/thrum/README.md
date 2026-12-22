@@ -89,7 +89,8 @@ same numbers the render used. The pages:
 
 - **Guitar**: the chosen type rendered in 3D (`guitar_<k>.jpg`), strings and tuning, the pickup selector with
   the labels of each guitar (five positions on the three single coils, Bridge / Both / Neck on the others),
-  volume, tone, cable and the hand noises.
+  volume, tone, cable and the hand noises. The lever on the picture follows the selector: one small crop per
+  position (`guitar_<k>_sw<p>.jpg`, its rectangle in `layout.json`) painted over the photo.
 - **Play**: modes, articulations, legato, chords, the strum step editor and the library, the picking pattern,
   vibrato and bends, fingering, the picking hand, human variation and the MIDI export buttons.
 - **Pedals**: the thirteen rendered pedals (`pedal_<id>.png`, orthographic so they fit any slot) and two plates
@@ -104,6 +105,9 @@ the guitar, the signal path and the delay's echoes on the pedals, the cabinet's 
 the engine uses). The editor repaints only what changes (the fretboard only while something rings).
 
 All the renders come from `tools/blender/thrum.py --mode ui` (Blender 5.2, Cycles; about 5 minutes on an M4).
+The guitars are rendered once per selector position (20 renders) and only the area that changes is kept, aligned
+to the JPEG blocks so the crop does not show; `--cpu` renders and denoises on the CPU when the GPU is busy (14
+minutes on pc50's 28 threads; the denoiser has to run on the same device for every render, or the crops show).
 Headless captures: `THRUM_SNAPSHOT=out.png THRUM_PAGE=play THRUM_PRESET=43 THRUM_DEMO="43 48 52 55"` on the
 standalone (`THRUM_DEMO` plays those notes through the processor's keyboard; `THRUM_DEMO_PERIOD` repeats them,
 `THRUM_INSPECT=1`, `THRUM_PEDAL=n`, `THRUM_SET="id=value"`); `scripts/manual-shots.py thrum` uses them.

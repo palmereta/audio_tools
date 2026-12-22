@@ -113,6 +113,9 @@ public:
         for (size_t i = 0; i < custom.size(); ++i) custom[i]->setVisible (isCustom && (int) i < n);
         muteOpen->setVisible (! isCustom);
         if (t != shownType) { shownType = t; selector->repaint(); repaint(0, 0, 790, 584); }
+        // La palanca del selector en la foto (y, en Inspect, qué pastillas suenan) sigue al control Pickups.
+        const int sel = (int) proc.value ("g_selector");
+        if (sel != shownSel) { shownSel = sel; repaint (0, 0, 790, 584); }
     }
     void paint (juce::Graphics& g) override
     {
@@ -122,7 +125,8 @@ public:
         {
             juce::Graphics::ScopedSaveState ss (g);
             juce::Path clip; clip.addRoundedRectangle (rr, 8.0f); g.reduceClipRegion (clip);
-            if (im.isValid()) g.drawImage (im, rr, juce::RectanglePlacement::fillDestination | juce::RectanglePlacement::xMid | juce::RectanglePlacement::yTop);
+            const juce::RectanglePlacement place (juce::RectanglePlacement::fillDestination | juce::RectanglePlacement::xMid | juce::RectanglePlacement::yTop);
+            if (im.isValid()) { g.drawImage (im, rr, place); paintSwitch (g, t, im, rr, place); }
         }
         const auto& G = dh::gt::guitar (t);
         g.setColour (col::text); text (g, juce::String (G.name).toUpperCase(), { 22, 14, 600, 22 }, juce::Justification::centredLeft, 18.0f, true, 0.05f);
@@ -136,7 +140,21 @@ public:
 private:
     Chips* type; Menu* tuning; Chips* gauge; std::vector<Knob*> body, custom; Toggle* muteOpen; PickupSelector* selector;
     Knob *vol, *tone, *cable, *squeak, *release, *attack, *hum; Chips* mains;
-    int shownType = -1;
+    int shownType = -1, shownSel = -1;
+
+    // La palanca del selector en la posición elegida: el recorte del render de esa posición (guitar_<t>_sw<p>.jpg y su
+    // rectángulo en layout.json, de tools/blender/thrum.py), pintado con la misma transformación que la foto.
+    void paintSwitch (juce::Graphics& g, int t, const juce::Image& im, juce::Rectangle<float> rr, juce::RectanglePlacement place)
+    {
+        const auto* r = layout()["guitar"][t]["switch"]["rect"].getArray();
+        if (r == nullptr || r->size() != 4) return;
+        const int n = dh::gt::selectorPositions (dh::gt::guitar (t));
+        const int p = juce::jlimit (0, n - 1, juce::roundToInt (proc.value ("g_selector")));
+        auto patch = asset ("guitar_" + juce::String (t) + "_sw" + juce::String (p) + ".jpg");
+        if (! patch.isValid()) return;
+        const auto tf = place.getTransformToFit (im.getBounds().toFloat(), rr);
+        g.drawImageTransformed (patch, juce::AffineTransform::translation ((float) (*r)[0], (float) (*r)[1]).followedBy (tf));
+    }
 
     // Inspect: dónde escucha cada pastilla (medido desde el puente), cuáles suenan con el selector, y la escala.
     void paintInspect (juce::Graphics& g, int t, juce::Rectangle<float> rr)

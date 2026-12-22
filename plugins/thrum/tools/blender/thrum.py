@@ -2,8 +2,8 @@
 # Estilo "Stage": un escenario oscuro con una sola luz de tungsteno; todo propio, sin marcas ni formas de un fabricante:
 # el cuerpo es un escudo asimétrico de lados rectos con una muesca del lado agudo, la pala una paleta 3 + 3.
 #
-#   blender -b -P thrum.py -- --mode ui [--only guitar,board,pedal,amp,mic] [--samples 96]
-#       → plugins/thrum/assets/ui/ (guitar_<k>.jpg, board_<k>.jpg, pedal_<id>.png, amp_<m>_<c>.jpg, mic_<k>.png,
+#   blender -b -P thrum.py -- --mode ui [--only guitar,board,pedal,amp,mic] [--samples 96] [--cpu]
+#       → plugins/thrum/assets/ui/ (guitar_<k>.jpg y guitar_<k>_sw<p>.jpg, board_<k>.jpg, pedal_<id>.png, amp_<m>_<c>.jpg, mic_<k>.png,
 #         layout.json con las proyecciones que usa la interfaz: pastillas, puente y cejuela para Inspect, la geometría
 #         de cada diapasón, el LED de cada pedal, el parlante de cada gabinete y la punta de cada micrófono)
 #   blender -b -P thrum.py -- --mode photos --out <dir>        → las fotos de la web
@@ -34,8 +34,9 @@ def reset():
                 for d in prefs.devices: d.use = d.type == kind
                 break
         except Exception: pass
-    sc.cycles.device = "GPU"; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
-    try: sc.cycles.denoising_use_gpu = True
+    # --cpu: cuando la GPU está ocupada (la de pc50 es compartida); la imagen es la misma, más lenta.
+    sc.cycles.device = "CPU" if "--cpu" in argv else "GPU"; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
+    try: sc.cycles.denoising_use_gpu = "--cpu" not in argv      # con la GPU llena, el denoiser cae a la CPU en algunos renders
     except Exception: pass
     sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Base Contrast"
     sc.render.resolution_percentage = 100
@@ -188,7 +189,13 @@ def string_y(t, i, x):
     u = x / t["scale"]; sp = sb + (sn - sb) * u
     return -((n - 1) / 2.0 - i) * sp          # aguda del lado −y (agudas)
 
-def build_guitar(t, strings=True):
+# El selector de pastillas: la palanca recorre la ranura de 24 mm, del lado del puente (posición 0) al del mástil.
+# Cinco posiciones con tres pastillas, tres con dos (las mismas que Guitar.h: selector).
+def sw_positions(t): return 5 if len(t["pickups"]) == 3 else 3
+def sw_off(t, p): return -8.0 + 16.0 * p / (sw_positions(t) - 1)      # mm desde el centro de la ranura
+
+def build_guitar(t, strings=True, sel=None):
+    """sel: la posición del selector (la palanca en su lugar de la ranura); None, donde estuvo siempre (fotos y film)."""
     parts = []
     T = t["depth"]; s = t["bscale"]
     bm_ = mat("body", t["body"][0], t["body"][1], coat=t["body"][2])
@@ -267,7 +274,8 @@ def build_guitar(t, strings=True):
     km = M["gold"] if t["hw"] == "gold" else (M["black"] if t["id"] in ("seven", "baritone") else mat("knobcap", (0.86, 0.83, 0.74), 0.35))
     for (x, y) in kpos: parts.append(cyl("knob", (x * s * MM, y * s * MM, (T + 9) * MM), 9 * MM, 13 * MM, km, verts=40, bevel=0.0015))
     parts.append(box("switch", (60 * s * MM, -116 * s * MM, (T + 6) * MM), (24 * MM, 6 * MM, 3 * MM), hw, bevel=0.001))
-    parts.append(cyl("tip", (64 * s * MM, -116 * s * MM, (T + 14) * MM), 3 * MM, 10 * MM, M["black"], verts=16, bevel=0.001))
+    tx = 64 * s if sel is None else 60 * s + sw_off(t, sel)
+    parts.append(cyl("tip", (tx * MM, -116 * s * MM, (T + 14) * MM), 3 * MM, 10 * MM, M["black"], verts=16, bevel=0.001))
     # Cuerdas.
     if strings:
         for i in range(n):
@@ -448,6 +456,46 @@ def proj(sc, p):
     v = world_to_camera_view(sc, sc.camera, p)
     return [round(v.x, 4), round(1 - v.y, 4)]
 
+def load_rgb(path):
+    """Un PNG del render como enteros 0-255, filas de arriba abajo."""
+    import numpy as np
+    im = bpy.data.images.load(path); w, h = im.size
+    a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im)
+    return np.round(a.reshape(h, w, 4)[::-1, :, :3] * 255).astype(np.int16)
+
+def save_jpeg(a, path):
+    import numpy as np
+    h, w = a.shape[:2]
+    im = bpy.data.images.new("out", w, h, alpha=False)
+    rgba = np.ones((h, w, 4), np.float32); rgba[:, :, :3] = a[::-1] / 255.0
+    im.pixels.foreach_set(rgba.ravel()); im.file_format = "JPEG"
+    im.save(filepath=path, quality=90); bpy.data.images.remove(im)
+
+def switch_patches(k, pngs, geo):
+    """guitar_<k>.jpg (posición 0) y un recorte por posición: lo que cambia entre renders (la palanca, su sombra y su
+    reflejo) más la ranura proyectada, con margen y alineado a 16 px (los bloques del JPEG, así no se nota la unión)."""
+    import numpy as np
+    ims = [load_rgb(p) for p in pngs]
+    H, W = ims[0].shape[:2]
+    diff = np.zeros((H, W), bool)
+    for a in ims[1:]: diff |= np.abs(a - ims[0]).max(axis=2) > 2
+    # Sólo cerca de la ranura (96 px): lejos quedan unos pocos píxeles sueltos por el ruido del denoiser entre renders
+    # (diferencias de 3 a 7 sobre 255), que no se ven y que afuera del recorte igual muestran la foto base.
+    x0, y0, x1, y1 = geo
+    near = np.zeros((H, W), bool)
+    near[max(0, int(y0) - 96):int(y1) + 96, max(0, int(x0) - 96):int(x1) + 96] = True
+    stray = int((diff & ~near).sum()); diff &= near
+    ys, xs = np.nonzero(diff)
+    if len(xs): x0, y0, x1, y1 = min(x0, xs.min()), min(y0, ys.min()), max(x1, xs.max() + 1), max(y1, ys.max() + 1)
+    pad, A = 16, 16
+    x0 = max(0, (int(x0) - pad) // A * A); y0 = max(0, (int(y0) - pad) // A * A)
+    x1 = min(W, -(-(int(x1) + pad) // A) * A); y1 = min(H, -(-(int(y1) + pad) // A) * A)
+    print("switch %d: %d px cambian cerca de la ranura (%d sueltos lejos), recorte %d,%d %dx%d" % (k, int(diff.sum()), stray, x0, y0, x1 - x0, y1 - y0))
+    if (x1 - x0) * (y1 - y0) > W * H // 8: raise SystemExit("switch %d: el recorte es demasiado grande (¿render no determinista?)" % k)
+    save_jpeg(ims[0], os.path.join(UI, "guitar_%d.jpg" % k))
+    for p, a in enumerate(ims): save_jpeg(a[y0:y1, x0:x1], os.path.join(UI, "guitar_%d_sw%d.jpg" % (k, p)))
+    return {"rect": [x0, y0, x1 - x0, y1 - y0], "n": len(ims)}
+
 # ───────── Modo ui ─────────
 def ui():
     os.makedirs(UI, exist_ok=True)
@@ -457,20 +505,39 @@ def ui():
     want = lambda k: not only or k in only
 
     if want("guitar"):
-        # Una foto por tipo, misma luz y mismo encuadre (la página Guitar: 780 × 594 a 2x).
+        # Una foto por tipo, misma luz y mismo encuadre (la página Guitar: 780 × 594 a 2x), con la palanca del selector
+        # en el puente (la posición por defecto). Además, un render por posición del selector, del que se guarda sólo el
+        # recorte que cambia (guitar_<k>_sw<p>.jpg, "switch" en layout.json): la interfaz lo pinta encima.
+        old = {e["id"]: e.get("switch") for e in lay.get("guitar", [])}
         lay["guitar"] = []
+        tmp = os.path.join(UI, ".switch"); os.makedirs(tmp, exist_ok=True)
         for k, t in enumerate(TYPES):
-            sc = reset(); common_mats(); floor()
-            g = build_guitar(t)
-            g.rotation_euler = (0, 0, math.radians(24)); g.location = (-0.32, -0.12, 0.002)
-            stage_lights((-0.15, -0.05, 0.05), 1.0)
-            camera((-0.02, -0.78, 1.05), (0.0, 0.02, 0.0), lens=41)
-            bpy.context.view_layer.update()                # (si no, matrix_world todavía es la identidad)
-            T = t["depth"] * MM + 0.008
-            def P(x, y): return proj(sc, g.matrix_world @ Vector((x * MM, y * MM, T)))
-            lay["guitar"].append({"id": t["id"], "pickups": [P(d, 0) for d, _ in t["pickups"]], "bridge": P(-2, 0), "nut": P(t["scale"], 0),
-                                  "fret12": P(t["scale"] / 2, 0), "pickup_mm": [d for d, _ in t["pickups"]], "kinds": [kd for _, kd in t["pickups"]]})
-            render(sc, os.path.join(UI, "guitar_%d.jpg" % k), (1560, 1188))
+            pngs = []
+            for p in range(sw_positions(t)):
+                sc = reset(); common_mats(); floor()
+                g = build_guitar(t, sel=p)
+                g.rotation_euler = (0, 0, math.radians(24)); g.location = (-0.32, -0.12, 0.002)
+                stage_lights((-0.15, -0.05, 0.05), 1.0)
+                camera((-0.02, -0.78, 1.05), (0.0, 0.02, 0.0), lens=41)
+                bpy.context.view_layer.update()                # (si no, matrix_world todavía es la identidad)
+                if p == 0:
+                    T = t["depth"] * MM + 0.008
+                    def P(x, y): return proj(sc, g.matrix_world @ Vector((x * MM, y * MM, T)))
+                    entry = {"id": t["id"], "pickups": [P(d, 0) for d, _ in t["pickups"]], "bridge": P(-2, 0), "nut": P(t["scale"], 0),
+                             "fret12": P(t["scale"] / 2, 0), "pickup_mm": [d for d, _ in t["pickups"]], "kinds": [kd for _, kd in t["pickups"]]}
+                    # La ranura y todo el recorrido de la palanca, proyectados (en píxeles del render).
+                    s_, D = t["bscale"], t["depth"]
+                    pts = [proj(sc, g.matrix_world @ Vector((x * MM, y * MM, z * MM)))
+                           for x in (60 * s_ - 12, 60 * s_ + 12) for y in (-116 * s_ - 3, -116 * s_ + 3) for z in (D + 4, D + 20)]
+                    geo = (min(q[0] for q in pts) * 1560, min(q[1] for q in pts) * 1188, max(q[0] for q in pts) * 1560, max(q[1] for q in pts) * 1188)
+                png = os.path.join(tmp, "guitar_%d_%d.png" % (k, p))
+                render(sc, png, (1560, 1188), fmt="PNG")
+                pngs.append(png)
+            entry["switch"] = old.get(t["id"]) if NORENDER else switch_patches(k, pngs, geo)
+            lay["guitar"].append(entry)
+        if not NORENDER:
+            for f in os.listdir(tmp): os.remove(os.path.join(tmp, f))
+            os.rmdir(tmp)
 
     if want("board"):
         # El diapasón visto desde arriba, recto, la cejuela a la izquierda y la cuerda aguda arriba, sin cuerdas (las dibuja

@@ -255,6 +255,10 @@
     "Six extra stereo outputs, MIDI in and out, drag a pattern into the DAW as MIDI, 65 presets in 13 genres and a manual in English and Spanish."
   ],
 
+  "thrum-v1.0.3": [
+    "The pickup selector on the guitar picture moves with the Pickups control: five positions on the three-single-coil guitar, three on the others. Suggested on GitHub (#3)."
+  ],
+
   "thrum-v1.0.2": [
     "The Amp / Cab page dims the amplifier's models and controls while the amplifier is off, the chosen model in dark amber, and the cabinet's while the cabinet is off. Suggested on GitHub (#2).",
     "The Play page dims what the current play mode does not use: the chord settings in the melody modes, the strum pattern outside Strum, the picking pattern outside Fingerpick, and legato and fingering in the chord modes. Suggested on GitHub (#5).",

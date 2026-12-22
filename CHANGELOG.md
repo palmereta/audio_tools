@@ -14,7 +14,7 @@ Downloads are on the [releases](https://github.com/palmereta/audio_tools/release
 | [ATMD](#atmd) | 1.0.3 |
 | [AT303](#at303) | 1.0.3 |
 | [Pallor](#pallor) | 1.0.2 |
-| [Thrum](#thrum) | 1.0.2 |
+| [Thrum](#thrum) | 1.0.3 |
 | [AT330](#at330) | 1.0.0 |
 | [DeviceNTI V](#devicenti-v) | 1.0.2 |
 | [Orrery](#orrery) | 1.0.7 |
@@ -338,6 +338,10 @@ Downloads are on the [releases](https://github.com/palmereta/audio_tools/release
 - Six extra stereo outputs, MIDI in and out, drag a pattern into the DAW as MIDI, 65 presets in 13 genres and a manual in English and Spanish.
 
 ## Thrum
+
+### 1.0.3
+
+- The pickup selector on the guitar picture moves with the Pickups control: five positions on the three-single-coil guitar, three on the others. Suggested on GitHub (#3).
 
 ### 1.0.2
 

@@ -255,6 +255,10 @@
     "Seis salidas estéreo extra, entrada y salida MIDI, arrastrar un patrón al DAW como MIDI, 65 presets en 13 géneros y un manual en inglés y en castellano."
   ],
 
+  "thrum-v1.0.3": [
+    "La palanca del selector en la foto de la guitarra se mueve con el control Pickups: cinco posiciones en la guitarra de tres single coil, tres en las demás. Sugerido en GitHub (#3)."
+  ],
+
   "thrum-v1.0.2": [
     "La página Amp / Cab atenúa los modelos y controles del amplificador mientras está apagado, con el modelo elegido en ámbar oscuro, y los del gabinete mientras el gabinete está apagado. Sugerido en GitHub (#2).",
     "La página Play atenúa lo que el modo elegido no usa: los ajustes de acordes en los modos de melodía, el patrón de rasgueo fuera de Strum, el de punteo fuera de Fingerpick, y el ligado y la digitación en los modos de acordes. Sugerido en GitHub (#5).",
